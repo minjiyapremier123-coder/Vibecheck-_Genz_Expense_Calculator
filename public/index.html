@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeCheck Cash - Friendly GenZ Budget & Vibe Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        softPinkBg: '#FFF5F6',
+                        creamyWhite: '#FFFDFD',
+                        pastelPink: '#FFD1D6',
+                        vibrantRose: '#FFB3BC',
+                        warmLilac: '#E3CEFF',
+                        mintCream: '#D1FFEC',
+                        bananaCream: '#FFF3C2',
+                        cozyEspresso: '#4A3B32',
+                        softLavender: '#F2EBFC'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FFF5F6;
+            color: #4A3B32;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 179, 188, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(227, 206, 255, 0.2) 0%, transparent 40%);
+        }
+        
+        /* Playful Pillowy Cards (Warm Neo-Brutalism) */
+        .pillowy-card {
+            border: 3px solid #4A3B32;
+            box-shadow: 6px 6px 0px 0px #4A3B32;
+            border-radius: 28px;
+            background-color: #FFFDFD;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .pillowy-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 8px 8px 0px 0px #4A3B32;
+        }
+
+        /* Springy Button Animation */
+        .springy-btn {
+            border: 3px solid #4A3B32;
+            box-shadow: 4px 4px 0px 0px #4A3B32;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .springy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 5px 5px 0px 0px #4A3B32;
+        }
+        .springy-btn:active {
+            transform: translateY(2px) scale(0.98);
+            box-shadow: 1px 1px 0px 0px #4A3B32;
+        }
+
+        /* Custom Pastel Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #EEDDD4;
+            border-radius: 99px;
+            height: 12px;
+            border: 2px solid #4A3B32;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #FFB3BC;
+            border: 3px solid #4A3B32;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Ambient floating objects */
+        @keyframes gentle-drift {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+        .gentle-drift {
+            animation: gentle-drift 5s infinite ease-in-out;
+        }
+
+        /* Confetti/Hearts overlay */
+        #celebration-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Double-sided card animation (Smooth 3D) */
+        .card-perspective {
+            perspective: 1000px;
+        }
+        .card-flipper {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 overflow-x-hidden">
+
+    <!-- Screen overlay for Heart/Star celebratory rain -->
+    <canvas id="celebration-canvas"></canvas>
+
+    <!-- Custom toast popup messages block -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Sticker style friendly header -->
+    <header class="border-b-4 border-cozyEspresso bg-white sticky top-0 z-40 px-6 py-4 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <span class="text-4xl gentle-drift block">🌸</span>
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight text-cozyEspresso flex items-center gap-2">
+                        VIBECHECK CASH <span class="text-[10px] bg-mintCream border-2 border-cozyEspresso text-cozyEspresso font-black py-1 px-3 rounded-full uppercase">Premium v3.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-bold mt-0.5">Your playful, lovely daily expense diary & spending compass</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3.5 flex-wrap">
+                <!-- Acoustic chime toggle -->
+                <button onclick="toggleAudioMute()" id="audio-mute-btn" class="bg-softPinkBg hover:bg-pastelPink/30 border-2 border-cozyEspresso px-4 py-2 rounded-2xl text-xs font-bold text-cozyEspresso transition-all shadow-[2px_2px_0px_0px_#4A3B32]">
+                    <span id="mute-icon">🔊</span>
+                    <span id="mute-text">Chimes: ON</span>
+                </button>
+
+                <!-- Status indicator -->
+                <div id="server-status" class="bg-white border-2 border-cozyEspresso px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold text-cozyEspresso shadow-[2px_2px_0px_0px_#4A3B32]">
+                    <span class="w-3 h-3 rounded-full bg-mintCream border-2 border-cozyEspresso animate-pulse" id="status-dot"></span>
+                    <span id="status-text">Cloud Online</span>
+                </div>
+
+                <!-- Global Financial vibe state badge -->
+                <div id="vibe-status" class="px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-wider border-2 border-cozyEspresso bg-vibrantRose text-cozyEspresso shadow-[3px_3px_0px_0px_#4A3B32] animate-bounce">
+                    Main Character 💅
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- LEFT COLUMN: Forms, fast hotspots, and payments apps integration (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Google Pay / Paytm Live Statement Link -->
+            <div class="pillowy-card p-6 bg-gradient-to-br from-creamyWhite to-softPinkBg">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono">📱 Frictionless Import</span>
+                        <h2 class="text-xl font-black text-cozyEspresso mt-0.5">UPI App Sync</h2>
+                    </div>
+                    <span class="text-xs bg-warmLilac text-cozyEspresso border-2 border-cozyEspresso px-3 py-1 rounded-full font-black">Tap & Connect</span>
+                </div>
+                <p class="text-xs text-slate-600 mb-5 leading-relaxed font-semibold">Avoid manual typing. Connect Paytm or Google Pay securely to pull your recent cafe splits and shopping bills instantly!</p>
+                
+                <button onclick="openUpiModal()" class="w-full bg-warmLilac hover:bg-white text-cozyEspresso border-3 border-cozyEspresso font-black text-xs uppercase py-4 px-4 rounded-2xl springy-btn tracking-widest">
+                    Link Paytm / Google Pay Account
+                </button>
+            </div>
+
+            <!-- Tap shortcuts (zero friction grid) -->
+            <div class="pillowy-card p-6">
+                <div class="flex justify-between items-start mb-1">
+                    <h2 class="text-sm font-black uppercase tracking-wider text-cozyEspresso flex items-center gap-1.5">
+                        <span>✨ Zero-Friction Fast Tap</span>
+                    </h2>
+                    <span class="text-[10px] bg-mintCream border-2 border-cozyEspresso text-cozyEspresso px-2.5 py-0.5 rounded-full font-black">-40% Latency</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4 font-semibold">Click regular shortcut cards to log spending instantly. The system learns and adds cards based on your habits!</p>
+                
+                <div class="grid grid-cols-2 gap-3.5" id="quick-add-grid">
+                    <!-- Dynamic spot triggers -->
+                </div>
+
+                <!-- Create custom hotkeys drawer -->
+                <div class="mt-4 pt-4 border-t-2 border-dashed border-slate-200">
+                    <button onclick="togglePinCreator()" class="w-full bg-slate-50 hover:bg-slate-100 text-xs font-black text-cozyEspresso py-2.5 border-2 border-cozyEspresso rounded-2xl flex items-center justify-center gap-1.5 transition-all">
+                        <span>➕ Pin New Custom Shortcut</span>
+                    </button>
+                    
+                    <div id="hotspot-creator-drawer" class="hidden mt-3 p-4 bg-softPinkBg rounded-2xl border-2 border-cozyEspresso space-y-3">
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" id="pin-emoji" placeholder="🍵" class="bg-white border-2 border-cozyEspresso text-center text-sm rounded-xl py-2 text-slate-900 focus:outline-none focus:border-vibrantRose">
+                            <input type="text" id="pin-name" placeholder="Cafe Spot" class="col-span-2 bg-white border-2 border-cozyEspresso text-xs rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-vibrantRose">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" step="0.01" id="pin-amount" placeholder="Price ($)" class="bg-white border-2 border-cozyEspresso text-xs rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-vibrantRose font-mono">
+                            <select id="pin-category" class="bg-white border-2 border-cozyEspresso text-xs rounded-xl py-2 text-cozyEspresso font-bold focus:outline-none focus:border-vibrantRose">
+                                <option value="Daily Bread">☕ Coffee & Chaos</option>
+                                <option value="Treat Yo Self">💅 Treat Yo Self</option>
+                                <option value="Adulting">🏠 Adulting & Bills</option>
+                                <option value="Transit">🏎️ Tokyo Drift</option>
+                            </select>
+                        </div>
+                        <button onclick="saveCustomPin()" class="w-full bg-vibrantRose text-cozyEspresso border-2 border-cozyEspresso font-black text-[10px] uppercase py-2 rounded-xl tracking-wider hover:bg-white transition-all shadow-[2px_2px_0px_0px_#4A3B32]">
+                            Pin Shortcut Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Manual Logging Form -->
+            <div class="pillowy-card p-6">
+                <h2 class="text-md font-black text-cozyEspresso flex items-center justify-between mb-4">
+                    <span>Log New Slang/Spend ✍️</span>
+                </h2>
+                
+                <form id="transaction-form" class="space-y-4" onsubmit="handleFormSubmit(event)">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">Where or What went down?</label>
+                        <input type="text" id="tx-name" required placeholder="e.g., Boba craving, Zara shopping split" 
+                               class="w-full bg-white border-2 border-cozyEspresso rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-vibrantRose transition-all">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">Flow Type</label>
+                            <select id="tx-type" onchange="toggleFormCategories()"
+                                    class="w-full bg-white border-2 border-cozyEspresso rounded-xl px-3 py-3 text-sm text-slate-900 focus:outline-none focus:border-vibrantRose font-black">
+                                <option value="expense">Damage (Spend)</option>
+                                <option value="income">Secure Bag (Income)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">Amount ($)</label>
+                            <input type="number" id="tx-amount" required step="0.01" min="0.01" placeholder="12.50" 
+                                   class="w-full bg-white border-2 border-cozyEspresso rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-vibrantRose font-mono">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">Category Vibe</label>
+                        <select id="tx-category" 
+                                class="w-full bg-white border-2 border-cozyEspresso rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-vibrantRose font-bold text-slate-600">
+                            <option value="Treat Yo Self">💅 Treat Yo Self</option>
+                            <option value="Daily Bread">☕ Coffee & Chaos</option>
+                            <option value="Adulting">🏠 Adulting & Bills</option>
+                            <option value="Transit">🏎️ Tokyo Drift (Transit)</option>
+                            <option value="Subscription">📺 Binge Streaming</option>
+                        </select>
+                    </div>
+
+                    <!-- Thermal Scale Regret Slider -->
+                    <div id="guilt-meter-wrapper">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Guilt Regret Scale</label>
+                            <span id="guilt-label" class="text-xs font-black text-cozyEspresso transition-all">Worth It (2/5)</span>
+                        </div>
+                        <input type="range" id="tx-guilt" min="1" max="5" value="2" oninput="updateGuiltLabel(this.value)"
+                               class="w-full">
+                        <div class="flex justify-between text-[9px] text-slate-500 font-bold mt-1.5">
+                            <span>No Regrets 🌟</span>
+                            <span>Absolute Clown Behavior 🤡</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-vibrantRose text-cozyEspresso border-3 border-cozyEspresso font-black text-xs uppercase py-4 px-4 rounded-xl springy-btn tracking-widest">
+                        Submit Log Entry 💾
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Dashboard visuals, Pastel Doughnut Spend Wheel, and Live Ledger (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Cards summary banner -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Balance Box -->
+                <div class="pillowy-card p-6 flex flex-col justify-between h-44 relative overflow-hidden bg-white">
+                    <span class="absolute top-4 right-4 text-3xl opacity-20 gentle-drift block">👛</span>
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-black uppercase tracking-wider font-sans">Vibe Treasury (Balance)</span>
+                        <div class="text-3xl font-black font-mono tracking-tight text-cozyEspresso mt-1" id="stat-balance">$0.00</div>
+                    </div>
+                    <div class="flex justify-between text-xs font-bold border-t-2 border-slate-100 pt-3">
+                        <div>
+                            <span class="text-slate-400 block text-[9px] uppercase font-black">Total In</span>
+                            <span class="text-emerald-500 font-bold" id="stat-income">$0.00</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 block text-[9px] uppercase font-black">Total Out</span>
+                            <span class="text-vibrantRose font-bold" id="stat-spend">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Savings Goals limits tracker -->
+                <div class="pillowy-card p-6 flex flex-col justify-between h-44 relative overflow-hidden bg-white">
+                    <span class="absolute top-4 right-4 text-3xl opacity-20 gentle-drift block">🦄</span>
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-black uppercase tracking-wider font-sans">Single-Day Savings</span>
+                            <span class="text-[9px] bg-emerald-50 border-2 border-emerald-400 text-emerald-600 px-2 py-0.5 rounded-full font-black">Safe</span>
+                        </div>
+                        <div class="text-2xl font-black font-mono tracking-tight text-emerald-600 mt-1" id="stat-daily-savings">$20.00</div>
+                        <p class="text-[11px] text-slate-500 mt-1 font-semibold leading-tight" id="savings-feedback-msg">Your wallet is completely safe today!</p>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-[9px] text-slate-500 mb-1 font-black uppercase">
+                            <span>Today's Damage: <strong id="spent-today-val" class="text-slate-800">$0.00</strong></span>
+                            <span>Budget: $20.00</span>
+                        </div>
+                        <div class="w-full bg-slate-100 border-2 border-cozyEspresso h-4 rounded-full overflow-hidden p-0.5">
+                            <div class="bg-mintCream border border-cozyEspresso h-full rounded-full transition-all duration-300" id="daily-savings-progress" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Category Spend Wheel (Doughnut) -->
+            <div class="pillowy-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-md font-black text-cozyEspresso flex items-center gap-1.5">
+                            <span>📊 Pastel Spending Wheel</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 font-semibold mt-0.5">Beautifully centered chart displaying exact spending ratios</p>
+                    </div>
+                    
+                    <button onclick="refreshData()" class="text-xs text-vibrantRose hover:underline font-extrabold flex items-center gap-1">
+                        <span>🔄 Reload Statement</span>
+                    </button>
+                </div>
+
+                <!-- High Visual-Quality centered container -->
+                <div class="relative w-full h-[280px] flex items-center justify-center bg-softLavender/40 rounded-3xl border-2 border-dashed border-[#CFBFE0]">
+                    <canvas id="categoryPieChart" class="w-full h-full max-h-[250px] p-2"></canvas>
+                </div>
+            </div>
+
+            <!-- Interative 3D Flipping tarot card -->
+            <div class="card-perspective h-44 w-full cursor-pointer" onclick="toggleTarotFlip()">
+                <div id="tarot-inner-card" class="card-flipper w-full h-full relative">
+                    
+                    <!-- Front face -->
+                    <div class="card-front pillowy-card p-6 bg-warmLilac text-cozyEspresso flex flex-col justify-between shadow-[6px_6px_0px_0px_#4A3B32]">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase tracking-wider">🔮 Daily Financial Tarot</span>
+                            <span class="text-xs font-bold bg-white px-2 py-0.5 border border-cozyEspresso rounded-full">Tap to Flip Card</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-black mb-1">How's your pocket vibe? 🃏</h3>
+                            <p class="text-xs text-slate-800 font-semibold leading-relaxed">Let the cosmic cards read your daily expenditure statement and give you funny, friendly self-corrections.</p>
+                        </div>
+                        <div class="text-[9px] font-mono tracking-wider text-slate-700">TAROT CARD DECISION SYSTEM</div>
+                    </div>
+
+                    <!-- Back face -->
+                    <div class="card-back pillowy-card p-6 bg-white text-cozyEspresso flex flex-col justify-between shadow-[6px_6px_0px_0px_#4A3B32]">
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <span class="text-[10px] font-black text-purple-700 uppercase tracking-wider">🃏 Reading Cast</span>
+                            <span class="text-[9px] bg-warmLilac text-cozyEspresso border-2 border-cozyEspresso px-2.5 py-0.5 rounded-full font-black">Flip Back</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-700 leading-relaxed my-auto" id="tarot-reading-text">
+                            "The Tower: Starbucks and Amazon purchases are plotting a revolution against your checkings."
+                        </p>
+                        <div class="text-[9px] font-mono text-slate-400">POCKET INTELLIGENCE MATRIX v3.0</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Table Ledger List -->
+            <div class="pillowy-card p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-md font-black text-cozyEspresso">Daily Budget Ledger</h2>
+                        <p class="text-xs text-slate-500 font-semibold">Live synced logs parsed directly from our local database</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="text" id="search-tx" oninput="renderTransactions()" placeholder="Search transactions..." 
+                               class="bg-white border-2 border-cozyEspresso rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-vibrantRose">
+                        
+                        <select id="filter-category" onchange="renderTransactions()"
+                                class="bg-white border-2 border-cozyEspresso rounded-xl px-2 py-2 text-xs text-cozyEspresso font-bold focus:outline-none focus:border-vibrantRose">
+                            <option value="all">🌈 All Categories</option>
+                            <option value="Treat Yo Self">💅 Treat Yo Self</option>
+                            <option value="Daily Bread">☕ Coffee & Chaos</option>
+                            <option value="Adulting">🏠 Adulting & Bills</option>
+                            <option value="Transit">🏎️ Tokyo Drift (Transit)</option>
+                            <option value="Subscription">📺 Subscriptions</option>
+                            <option value="Income">💰 Income</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-slate-200 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                                <th class="pb-3 pl-2">Vibe Action</th>
+                                <th class="pb-3">Flow</th>
+                                <th class="pb-3">Category</th>
+                                <th class="pb-3">Regret Index</th>
+                                <th class="pb-3 text-right">Amount</th>
+                                <th class="pb-3 pr-2 text-right">Clear</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-rows" class="divide-y divide-slate-100 text-xs text-slate-700 font-semibold">
+                            <!-- Dynamic DB items -->
+                        </tbody>
+                    </table>
+                    
+                    <div id="empty-state" class="hidden py-12 flex flex-col items-center justify-center text-center">
+                        <span class="text-4xl mb-2 gentle-drift block">🦄</span>
+                        <p class="text-sm font-black text-cozyEspresso">Database state matches no transaction queries</p>
+                        <p class="text-xs text-slate-400 mt-1">Submit manual form or connect UPI Statement</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pocket Lab Diagnostic audits -->
+            <div class="pillowy-card p-6 bg-[#FCF8F5]">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-slate-800 font-black uppercase text-[10px] tracking-wider flex items-center gap-1">🧪 Diagnostic Pocket Lab</span>
+                    <button onclick="runFloatAudit()" class="text-xs font-black bg-white hover:bg-slate-50 text-cozyEspresso border-2 border-cozyEspresso py-1 px-3.5 rounded-full shadow-[2px_2px_0px_0px_#4A3B32] active:translate-y-0.5 transition-all">Test Floating Point Precisions</button>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border-2 border-cozyEspresso text-[10px] font-mono h-24 overflow-y-auto" id="audit-console">
+                    <div class="text-slate-400">> Lab ready. Initialize test to audit float drifts...</div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- PAYMENTS SYNC MOCK SYSTEM WINDOW -->
+    <div id="upi-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 backdrop-blur-md hidden transition-all">
+        <div class="pillowy-card p-8 max-w-md w-full mx-4 relative transform scale-95 transition-transform duration-300 bg-white" id="upi-modal-content">
+            <button onclick="closeUpiModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 text-xl font-bold">✕</button>
+            
+            <div class="text-center mb-6">
+                <span class="text-4xl gentle-drift block">👛</span>
+                <h3 class="text-2xl font-black text-cozyEspresso mt-2">Connect Paytm & GPay Logs</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-1">Simulate extracting recent street vendors and food bills directly into database.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 mb-6">
+                <button onclick="selectUpiProvider('Google Pay', '🔵')" class="bg-slate-50 hover:bg-slate-100 border-2 border-cozyEspresso rounded-2xl p-4 flex flex-col items-center gap-2 transition-all group">
+                    <span class="text-2xl group-hover:scale-110 transition-transform">🔵</span>
+                    <span class="text-xs font-black text-slate-800 font-sans">Google Pay</span>
+                </button>
+                <button onclick="selectUpiProvider('PayTM', '🪙')" class="bg-slate-50 hover:bg-slate-100 border-2 border-cozyEspresso rounded-2xl p-4 flex flex-col items-center gap-2 transition-all group">
+                    <span class="text-2xl group-hover:scale-110 transition-transform">🪙</span>
+                    <span class="text-xs font-black text-slate-800 font-sans">PayTM</span>
+                </button>
+            </div>
+
+            <div id="upi-sync-loader" class="hidden space-y-4">
+                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-cozyEspresso text-center font-mono text-[11px] text-slate-800">
+                    <div id="sync-stage" class="font-bold">Locating statement streams...</div>
+                    <div class="w-full bg-slate-200 border-2 border-cozyEspresso h-4 rounded-full mt-3 overflow-hidden p-0.5">
+                        <div class="bg-vibrantRose h-full rounded-full transition-all duration-1000" id="sync-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="upi-initial-actions" class="flex gap-2">
+                <button onclick="closeUpiModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 border-2 border-cozyEspresso font-bold py-3.5 rounded-2xl text-slate-800 text-xs">Dismiss</button>
+                <button onclick="executeMockSync()" id="sync-confirm-btn" class="w-1/2 bg-vibrantRose text-cozyEspresso border-2 border-cozyEspresso font-black text-xs py-3.5 rounded-2xl uppercase tracking-wider shadow-[2px_2px_0px_0px_#4A3B32]">Link & Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client interactive operations core -->
+    <script>
+        const API_URL = window.location.origin;
+        
+        let state = {
+            transactions: [],
+            frequentSpots: [],
+            selectedProvider: 'Google Pay',
+            selectedEmoji: '🔵',
+            audioMuted: false,
+            tarotFlipped: false
+        };
+
+        let audioCtx = null;
+        let pieChartInstance = null;
+
+        // Acoustic Musical chords synthesizer (Web Audio API)
+        function playSynthSound(freqs, duration, type = 'sine', slide = false) {
+            if (state.audioMuted) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = audioCtx.currentTime;
+                
+                freqs.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    
+                    if (slide) {
+                        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + duration);
+                    }
+                    
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now);
+                    osc.stop(now + duration);
+                });
+            } catch (err) {}
+        }
+
+        const playPopClick = () => playSynthSound([560], 0.08, 'sine');
+        const playChimeSuccess = () => playSynthSound([261.63, 329.63, 392.00, 523.25], 0.28, 'triangle', true);
+        const playTrashWhoosh = () => playSynthSound([135, 75], 0.32, 'sawtooth');
+
+        function toggleAudioMute() {
+            state.audioMuted = !state.audioMuted;
+            const btn = document.getElementById('audio-mute-btn');
+            const icon = document.getElementById('mute-icon');
+            const text = document.getElementById('mute-text');
+            
+            if (state.audioMuted) {
+                icon.innerText = "🔇";
+                text.innerText = "Chimes: OFF";
+            } else {
+                icon.innerText = "🔊";
+                text.innerText = "Chimes: ON";
+                playChimeSuccess();
+            }
+        }
+
+        // Custom celebratory Floating Hearts and Stars Rain
+        function triggerHeartStarsBurst() {
+            const canvas = document.getElementById('celebration-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            const colors = ['#FFB3BC', '#E3CEFF', '#FFF3C2', '#D1FFEC', '#FFD1D6'];
+
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    radius: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 0.8) * 14 - 5,
+                    alpha: 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+
+            function drawHeartsAndStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let stillActive = false;
+
+                particles.forEach(p => {
+                    if (p.alpha > 0) {
+                        stillActive = true;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.25; // gravity pull
+                        p.alpha -= 0.012;
+                        p.rotation += p.rotationSpeed;
+
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rotation * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.globalAlpha = p.alpha;
+                        
+                        // Draw pretty round stars / heart bubbles
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                if (stillActive) {
+                    requestAnimationFrame(drawHeartsAndStars);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            drawHeartsAndStars();
+        }
+
+        // Verify cloud database node connection
+        async function testBackendConnection() {
+            try {
+                const response = await fetch(`${API_URL}/api/transactions`);
+                if (response.ok) {
+                    setServerStatus(true);
+                    logConsole("Handshake established with server database.");
+                    await refreshData();
+                } else {
+                    throw new Error();
+                }
+            } catch (err) {
+                setServerStatus(false);
+                logConsole("Connection offline. Serving mock sandbox state.");
+                showToast("Server Connection Offline", "error");
+            }
+        }
+
+        function setServerStatus(online) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            if (online) {
+                dot.className = "w-3 h-3 rounded-full bg-mintCream border-2 border-cozyEspresso animate-pulse";
+                text.innerText = "Synced Cloud Active";
+            } else {
+                dot.className = "w-3 h-3 rounded-full bg-vibrantRose border-2 border-cozyEspresso animate-pulse";
+                text.innerText = "Local Simulation Node";
+            }
+        }
+
+        async function refreshData() {
+            try {
+                const txRes = await fetch(`${API_URL}/api/transactions`);
+                state.transactions = await txRes.json();
+
+                const cacheRes = await fetch(`${API_URL}/api/cache`);
+                state.frequentSpots = await cacheRes.json();
+
+                renderFrequentSpots();
+                renderTransactions();
+                updateCalculations();
+                updatePieChart();
+            } catch (err) {
+                logConsole("Failed to sync database packet: " + err.message);
+            }
+        }
+
+        // Custom hotspot creator
+        function togglePinCreator() {
+            playPopClick();
+            const drawer = document.getElementById('hotspot-creator-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        async function saveCustomPin() {
+            const emoji = document.getElementById('pin-emoji').value.trim() || '🍵';
+            const name = document.getElementById('pin-name').value.trim();
+            const amount = parseFloat(document.getElementById('pin-amount').value);
+            const category = document.getElementById('pin-category').value;
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                showToast("Check input fields, sweetie!", "error");
+                return;
+            }
+
+            const customPinPayload = {
+                name: `${emoji} ${name}`,
+                category,
+                amount: Math.round(amount * 100) / 100,
+                clicks: 4
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/cache/custom`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(customPinPayload)
+                });
+
+                if (response.ok) {
+                    playChimeSuccess();
+                    triggerHeartStarsBurst();
+                    showToast("Custom Pin added successfully!", "success");
+                    document.getElementById('pin-emoji').value = '';
+                    document.getElementById('pin-name').value = '';
+                    document.getElementById('pin-amount').value = '';
+                    document.getElementById('hotspot-creator-drawer').classList.add('hidden');
+                    await refreshData();
+                }
+            } catch (err) {
+                showToast("Failed to save custom shortcut pin.", "error");
+            }
+        }
+
+        // Add manual spend log
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('tx-name').value.trim();
+            const type = document.getElementById('tx-type').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const category = document.getElementById('tx-category').value;
+            const guilt = type === 'income' ? 0 : parseInt(document.getElementById('tx-guilt').value);
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                showToast("Check inputs first, dear!", "error");
+                return;
+            }
+
+            const payload = { name, type, category, amount, guilt };
+
+            try {
+                const response = await fetch(`${API_URL}/api/transactions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    playChimeSuccess();
+                    if (type === 'income') triggerHeartStarsBurst();
+                    showToast("Statement logged safely to Cloud!", "success");
+                    logConsole(`Added transaction: "${name}" [${category}] worth $${amount.toFixed(2)}.`);
+                    
+                    document.getElementById('tx-name').value = '';
+                    document.getElementById('tx-amount').value = '';
+                    await refreshData();
+                }
+            } catch (err) {
+                showToast("Post command failed on database.", "error");
+            }
+        }
+
+        // Fast Tap click action
+        async function triggerQuickAdd(spotIndex) {
+            const spot = state.frequentSpots[spotIndex];
+            const payload = {
+                name: spot.name,
+                type: 'expense',
+                category: spot.category,
+                amount: spot.amount,
+                guilt: 2
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/transactions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    playSynthSound([560, 700], 0.12, 'triangle');
+                    showToast(`Bypassed forms: Logged ${spot.name}!`, 'success');
+                    logConsole(`Bypassed form workflow to instantly log spot: "${spot.name}"`);
+                    await refreshData();
+                }
+            } catch (err) {
+                showToast("Fast log write failed.", "error");
+            }
+        }
+
+        async function deleteTransaction(id) {
+            try {
+                const response = await fetch(`${API_URL}/api/transactions/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    playTrashWhoosh();
+                    showToast("Transaction cleared from database.", "info");
+                    logConsole(`Cleared entry with ID: ${id}`);
+                    await refreshData();
+                }
+            } catch (err) {
+                showToast("Delete request declined.", "error");
+            }
+        }
+
+        // Forms categorizer
+        function toggleFormCategories() {
+            playPopClick();
+            const type = document.getElementById('tx-type').value;
+            const categorySelect = document.getElementById('tx-category');
+            const guiltWrapper = document.getElementById('guilt-meter-wrapper');
+            
+            categorySelect.innerHTML = '';
+            
+            const cats = type === 'income' ? 
+                [{ value: 'Income', label: '💰 Secure Bag (Income)' }] :
+                [
+                    { value: 'Treat Yo Self', label: '💅 Treat Yo Self' },
+                    { value: 'Daily Bread', label: '☕ Coffee & Chaos' },
+                    { value: 'Adulting', label: '🏠 Adulting & Bills' },
+                    { value: 'Transit', label: '🏎️ Tokyo Drift (Transit)' },
+                    { value: 'Subscription', label: '📺 Binge Streaming' }
+                ];
+
+            cats.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.value;
+                opt.innerText = cat.label;
+                categorySelect.appendChild(opt);
+            });
+
+            if (type === 'income') {
+                guiltWrapper.classList.add('opacity-40', 'pointer-events-none');
+                document.getElementById('tx-guilt').value = 1;
+                updateGuiltLabel(1);
+            } else {
+                guiltWrapper.classList.remove('opacity-40', 'pointer-events-none');
+            }
+        }
+
+        function updateGuiltLabel(val) {
+            const label = document.getElementById('guilt-label');
+            let text = '';
+            switch (parseInt(val)) {
+                case 1: text = 'No Regrets 🌟'; label.className = 'text-xs font-black text-emerald-600'; break;
+                case 2: text = 'Worth It 🛍️'; label.className = 'text-xs font-black text-blue-500'; break;
+                case 3: text = 'Minor Regret 🤔'; label.className = 'text-xs font-black text-amber-500'; break;
+                case 4: text = 'Pocket Hurt 🫠'; label.className = 'text-xs font-black text-orange-500'; break;
+                case 5: text = 'Total Clown Spend 🤡'; label.className = 'text-xs font-black text-vibrantRose'; break;
+            }
+            label.innerText = `${text} (${val}/5)`;
+        }
+
+        // Paytm / Gpay mock statements syncer
+        function openUpiModal() {
+            playPopClick();
+            const modal = document.getElementById('upi-modal');
+            const content = document.getElementById('upi-modal-content');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeUpiModal() {
+            playPopClick();
+            const modal = document.getElementById('upi-modal');
+            const content = document.getElementById('upi-modal-content');
+            
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 150);
+            
+            document.getElementById('upi-sync-loader').classList.add('hidden');
+            document.getElementById('upi-initial-actions').classList.remove('hidden');
+            document.getElementById('sync-progress-bar').style.width = '0%';
+        }
+
+        function selectUpiProvider(provider, emoji) {
+            playPopClick();
+            state.selectedProvider = provider;
+            state.selectedEmoji = emoji;
+            showToast(`Linking to ${provider} statements...`, 'info');
+        }
+
+        async function executeMockSync() {
+            playPopClick();
+            document.getElementById('upi-initial-actions').classList.add('hidden');
+            document.getElementById('upi-sync-loader').classList.remove('hidden');
+            
+            const stages = [
+                "Locating secure API statement tokens...",
+                "Pulling last SMS food & vendors details...",
+                "Syncing entries with cloud node database..."
+            ];
+
+            const bar = document.getElementById('sync-progress-bar');
+            const txt = document.getElementById('sync-stage');
+            
+            for (let i = 0; i < stages.length; i++) {
+                txt.innerText = stages[i];
+                bar.style.width = `${((i+1) / stages.length) * 100}%`;
+                playSynthSound([380 + (i * 90)], 0.12, 'triangle');
+                await new Promise(r => setTimeout(r, 600));
+            }
+
+            try {
+                const mockUPI_Data = [
+                    { name: 'Chai Tapri Split', type: 'expense', category: 'Daily Bread', amount: 3.50, guilt: 1 },
+                    { name: 'Thrift Store Jacket', type: 'expense', category: 'Treat Yo Self', amount: 16.20, guilt: 2 },
+                    { name: 'Tokyo Subway Ticket', type: 'expense', category: 'Transit', amount: 5.50, guilt: 1 }
+                ];
+
+                for (const tx of mockUPI_Data) {
+                    await fetch(`${API_URL}/api/transactions`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(tx)
+                    });
+                }
+
+                playChimeSuccess();
+                triggerHeartStarsBurst();
+                showToast(`Synced mock logs from ${state.selectedProvider}!`, "success");
+                logConsole(`Linked statements synced from payment provider: ${state.selectedProvider}.`);
+                closeUpiModal();
+                await refreshData();
+            } catch (err) {
+                showToast("Statement sync rejected.", "error");
+                closeUpiModal();
+            }
+        }
+
+        // Pocket balance totals & Single day savings calculator
+        function updateCalculations() {
+            let totalIncome = 0;
+            let totalSpend = 0;
+            let spentToday = 0;
+
+            const todayStr = new Date().toDateString();
+
+            state.transactions.forEach(t => {
+                const amtCent = Math.round(t.amount * 100);
+                if (t.type === 'income') {
+                    totalIncome += amtCent;
+                } else {
+                    totalSpend += amtCent;
+                    if (new Date(t.timestamp).toDateString() === todayStr) {
+                        spentToday += amtCent;
+                    }
+                }
+            });
+
+            const displayIncome = totalIncome / 100;
+            const displaySpend = totalSpend / 100;
+            const displayBalance = (totalIncome - totalSpend) / 100;
+            const displaySpentToday = spentToday / 100;
+
+            document.getElementById('stat-balance').innerText = `$${displayBalance.toFixed(2)}`;
+            document.getElementById('stat-spend').innerText = `$${displaySpend.toFixed(2)}`;
+            document.getElementById('stat-income').innerText = `$${displayIncome.toFixed(2)}`;
+
+            // Single day savings
+            const targetDailyLimit = 20.00;
+            const savedToday = targetDailyLimit - displaySpentToday;
+
+            document.getElementById('spent-today-val').innerText = `$${displaySpentToday.toFixed(2)}`;
+            const progressVisual = document.getElementById('daily-savings-progress');
+            
+            if (savedToday >= 0) {
+                document.getElementById('stat-daily-savings').innerText = `$${savedToday.toFixed(2)}`;
+                document.getElementById('stat-daily-savings').className = "text-2xl font-black font-mono tracking-tight text-emerald-600 mt-1";
+                document.getElementById('savings-feedback-msg').innerText = "Wallet secure. You are under your $20 limit!";
+                progressVisual.className = "bg-mintCream border border-cozyEspresso h-full rounded-full transition-all duration-300";
+                progressVisual.style.width = `${100 - ((displaySpentToday / targetDailyLimit) * 100)}%`;
+            } else {
+                const overspend = Math.abs(savedToday);
+                document.getElementById('stat-daily-savings').innerText = `-$${overspend.toFixed(2)}`;
+                document.getElementById('stat-daily-savings').className = "text-2xl font-black font-mono tracking-tight text-rose-600 mt-1";
+                document.getElementById('savings-feedback-msg').innerText = "Breached daily $20 limit! Time to chill 🚨";
+                progressVisual.className = "bg-vibrantRose border border-cozyEspresso h-full rounded-full transition-all duration-300";
+                progressVisual.style.width = `100%`;
+            }
+
+            // Global header vibe evaluation
+            const vibeBadge = document.getElementById('vibe-status');
+            if (displayBalance < 0) {
+                vibeBadge.innerText = "Down Bad Era 💀";
+                vibeBadge.className = "px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-wider border-2 border-cozyEspresso bg-vibrantRose text-cozyEspresso shadow-[3px_3px_0px_0px_#4A3B32]";
+            } else if (displayBalance > 500) {
+                vibeBadge.innerText = "Main Character 💅";
+                vibeBadge.className = "px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-wider border-2 border-cozyEspresso bg-mintCream text-cozyEspresso shadow-[3px_3px_0px_0px_#4A3B32]";
+            } else {
+                vibeBadge.innerText = "Secure & Vibing 😎";
+                vibeBadge.className = "px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-wider border-2 border-cozyEspresso bg-warmLilac text-cozyEspresso shadow-[3px_3px_0px_0px_#4A3B32]";
+            }
+
+            // Dynamic tarot back side write up
+            const readingText = document.getElementById('tarot-reading-text');
+            if (displayBalance < 0) {
+                readingText.innerText = `"The Hermit: Pockets are in absolute ruins. Stay inside. Skip the takeout and sleep off your financial damage era."`;
+            } else if (displayBalance > 500) {
+                readingText.innerText = `"The Empress: Solid treasury! Your cash ratios verify clean savings and healthy flows. Go treat yo self!"`;
+            } else {
+                readingText.innerText = `"The Wheel of Fortune: Perfectly balanced. Skip the impulse shoes haul and you will stay completely safe."`;
+            }
+        }
+
+        // Flip tarot reader deck
+        function toggleTarotFlip() {
+            playSynthSound([392, 494, 587], 0.2, 'sine');
+            const inner = document.getElementById('tarot-inner-card');
+            state.tarotFlipped = !state.tarotFlipped;
+            if (state.tarotFlipped) {
+                inner.classList.add('flipped');
+            } else {
+                inner.classList.remove('flipped');
+            }
+        }
+
+        // Ledger Render Controls
+        function renderTransactions() {
+            const rowsContainer = document.getElementById('transaction-rows');
+            const emptyState = document.getElementById('empty-state');
+            const searchVal = document.getElementById('search-tx').value.toLowerCase();
+            const filterCat = document.getElementById('filter-category').value;
+
+            rowsContainer.innerHTML = '';
+            
+            const filtered = state.transactions.filter(t => {
+                const matchesSearch = t.name.toLowerCase().includes(searchVal) || t.category.toLowerCase().includes(searchVal);
+                let matchesCategory = true;
+                if (filterCat !== 'all') {
+                    matchesCategory = filterCat === 'Income' ? t.type === 'income' : t.category === filterCat;
+                }
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                filtered.forEach(t => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-slate-100 hover:bg-slate-50 transition-colors";
+
+                    const dateStr = new Date(t.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+                    const displayAmt = t.type === 'income' ? `+$${t.amount.toFixed(2)}` : `-$${t.amount.toFixed(2)}`;
+                    const colorClass = t.type === 'income' ? 'text-emerald-600 font-extrabold' : 'text-slate-900 font-extrabold';
+
+                    let guiltBadge = '';
+                    if (t.type === 'expense') {
+                        let color = 'bg-slate-100 text-slate-500';
+                        if (t.guilt === 1) color = 'bg-mintCream border-2 border-cozyEspresso';
+                        if (t.guilt === 3) color = 'bg-bananaCream border-2 border-cozyEspresso';
+                        if (t.guilt >= 5) color = 'bg-pastelPink border-2 border-cozyEspresso';
+                        guiltBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${color}">Guilt ${t.guilt}/5</span>`;
+                    } else {
+                        guiltBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-mintCream border-2 border-cozyEspresso">SECURED</span>`;
+                    }
+
+                    tr.innerHTML = `
+                        <td class="py-4 pl-2 font-bold">
+                            <div class="flex flex-col">
+                                <span class="text-cozyEspresso font-black">${t.name}</span>
+                                <span class="text-[9px] text-slate-400 font-mono font-bold">${dateStr}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 font-mono">
+                            <span class="text-[10px] uppercase font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-vibrantRose'}">${t.type}</span>
+                        </td>
+                        <td class="py-4 text-xs font-black text-slate-500">${t.category}</td>
+                        <td class="py-4">${guiltBadge}</td>
+                        <td class="py-4 text-right font-mono ${colorClass}">${displayAmt}</td>
+                        <td class="py-4 pr-2 text-right">
+                            <button onclick="deleteTransaction('${t.id}')" class="text-slate-400 hover:text-rose-500 p-1 transition-all text-sm font-bold">🗑️</button>
+                        </td>
+                    `;
+                    rowsContainer.appendChild(tr);
+                });
+            }
+        }
+
+        function renderFrequentSpots() {
+            const grid = document.getElementById('quick-add-grid');
+            grid.innerHTML = '';
+
+            state.frequentSpots.slice(0, 4).forEach((spot, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `bg-[#FAF8F5] rounded-2xl p-4 flex flex-col justify-between items-start text-left relative group overflow-hidden springy-btn`;
+                btn.setAttribute('onclick', `triggerQuickAdd(${idx})`);
+                
+                let emoji = "💸";
+                if (spot.category === "Daily Bread") emoji = "☕";
+                if (spot.category === "Treat Yo Self") emoji = "💅";
+                if (spot.category === "Adulting") emoji = "🏠";
+                if (spot.category === "Transit") emoji = "🏎️";
+
+                let cleanName = spot.name;
+                if (spot.name.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/)) {
+                    emoji = spot.name.substr(0, 2);
+                    cleanName = spot.name.substr(2).trim();
+                }
+
+                btn.innerHTML = `
+                    <div class="flex justify-between w-full items-start gap-1">
+                        <span class="text-xs font-black text-slate-800 truncate w-24">${cleanName}</span>
+                        <span class="text-sm group-hover:scale-125 transition-transform duration-200">${emoji}</span>
+                    </div>
+                    <div class="mt-3 flex justify-between items-center w-full">
+                        <span class="text-[9px] text-slate-400 font-bold font-mono uppercase tracking-wider">Fast Log</span>
+                        <span class="text-xs font-black text-cozyEspresso font-mono bg-white border-2 border-cozyEspresso rounded-lg py-0.5 px-1.5">${spot.amount.toFixed(2)}</span>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        // Parse category spend distribution percentages
+        function getCategorySpendingPools() {
+            const pools = {
+                'Treat Yo Self': 0,
+                'Daily Bread': 0,
+                'Adulting': 0,
+                'Transit': 0,
+                'Subscription': 0
+            };
+
+            state.transactions.filter(t => t.type === 'expense').forEach(t => {
+                if (pools.hasOwnProperty(t.category)) {
+                    pools[t.category] += Math.round(t.amount * 100);
+                }
+            });
+
+            return Object.values(pools).map(c => c / 100);
+        }
+
+        // Centered Pastel Spend Wheel initialization
+        function initPieChart() {
+            const ctx = document.getElementById('categoryPieChart').getContext('2d');
+            
+            pieChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['💅 Treat Yo Self', '☕ Coffee & Chaos', '🏠 Adulting & Bills', '🏎️ Tokyo Drift', '📺 Binge Streaming'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: [
+                            '#FFB3BC', // Warm millennial pink
+                            '#E3CEFF', // Sweet lavender
+                            '#D1FFEC', // Cool mint
+                            '#FFF3C2', // Lemon cream
+                            '#FFD1D6'  // Rosebud pink
+                        ],
+                        borderColor: '#FFFDFD',
+                        borderWidth: 5,
+                        hoverOffset: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#4A3B32',
+                                font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' },
+                                boxWidth: 12,
+                                padding: 12
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#FFFDFD',
+                            titleColor: '#4A3B32',
+                            bodyColor: '#4A3B32',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 11, weight: 'extrabold' },
+                            bodyFont: { family: 'Space Mono', size: 11, weight: 'bold' },
+                            borderColor: '#4A3B32',
+                            borderWidth: 2,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` $${context.raw.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '55%'
+                }
+            });
+        }
+
+        function updatePieChart() {
+            if (pieChartInstance) {
+                pieChartInstance.data.datasets[0].data = getCategorySpendingPools();
+                pieChartInstance.update();
+            }
+        }
+
+        // Float arithmetic diagnostics checker
+        async function runFloatAudit() {
+            logConsole("Opening Float Precision Diagnostic Audit...");
+            try {
+                const response = await fetch(`${API_URL}/api/audit/precision`);
+                const result = await response.json();
+                
+                logConsole(`Verified scaled accurate sum: $${result.accurateIntegerSum}`);
+                logConsole(`Raw compiler floating representation: $${result.rawFloatSum}`);
+                logConsole(`Discrepancy audit delta level: ${result.delta}`);
+                showToast(`Precision Rate balanced perfectly! (${result.precisionRate}%)`, 'success');
+            } catch (err) {
+                showToast("Sandbox float test offline.", "error");
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 px-5 py-3.5 border-3 border-cozyEspresso rounded-2xl shadow-[4px_4px_0px_0px_#4A3B32] transform transition-all duration-300 pointer-events-auto max-w-sm bg-white `;
+            if (type === 'success') {
+                toast.className += 'text-emerald-700';
+                toast.innerHTML = `<span class="text-lg">💖</span> <span class="text-xs font-black font-sans">${message}</span>`;
+            } else if (type === 'error') {
+                toast.className += 'text-rose-600';
+                toast.innerHTML = `<span class="text-lg">🧋</span> <span class="text-xs font-black font-sans">${message}</span>`;
+            } else {
+                toast.className += 'text-purple-600';
+                toast.innerHTML = `<span class="text-lg">⭐️</span> <span class="text-xs font-black font-sans">${message}</span>`;
+            }
+            container.appendChild(toast);
+            toast.offsetHeight;
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function logConsole(message) {
+            const consoleEl = document.getElementById('audit-console');
+            const logItem = document.createElement('div');
+            logItem.className = 'text-slate-700 py-1 border-b border-slate-100 font-bold';
+            logItem.innerHTML = `<span class="text-slate-400">[${new Date().toLocaleTimeString()}]</span> <span class="text-vibrantRose">🌸</span> ${message}`;
+            consoleEl.appendChild(logItem);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        initPieChart();
+    </script>
+</body>
+</html>

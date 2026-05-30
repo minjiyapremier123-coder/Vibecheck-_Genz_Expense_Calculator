@@ -1,0 +1,22 @@
+{
+  "name": "vibecheck-cash-cozy-pink",
+  "version": "3.0.0",
+  "description": "Lovely full-stack pastel pink expense logger and UPI sync companion with acoustic audio synthesizer.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "keywords": [
+    "pink-theme",
+    "cozy-aesthetic",
+    "pastel-tracker",
+    "google-pay-sync",
+    "express"
+  ],
+  "author": "Creative Pink Design Engineers",
+  "license": "MIT"
+}
